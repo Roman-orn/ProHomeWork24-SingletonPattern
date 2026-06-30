@@ -13,6 +13,6 @@ public class Main {
         logger2.addLog("Second log");
 
         Logger logger3 = Logger.getInstance();
-        logger3.getLogs();
+        logger3.showLogs();
     }
 }

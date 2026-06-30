@@ -1,30 +1,41 @@
 package app;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.concurrent.ArrayBlockingQueue;
 
 public class Logger {
 
-    private static Logger instance;
-
-    private List<String> logs = new ArrayList<>();
+    private static volatile Logger instance;
+    private static final int MAX_LOGS = 1000;
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private final ArrayBlockingQueue<String> logs = new ArrayBlockingQueue<>(MAX_LOGS);
 
     private Logger() {
     }
 
     public static Logger getInstance() {
         if (instance == null) {
-            instance = new Logger();
+            synchronized (Logger.class) {
+                if (instance == null) {
+                    instance = new Logger();
+                }
+            }
         }
         return instance;
     }
 
-    public void addLog(String massage) {
-        logs.add(massage);
+    public void addLog(String message) {
+        String infoLog = String.format("%s - %s", FORMATTER.format(LocalDateTime.now()), message);
+        if (!logs.offer(infoLog)) {
+            logs.poll();
+            logs.offer(infoLog);
+        }
+        System.out.println(infoLog);
     }
 
-    public void getLogs() {
-        System.out.println("---List of log---");
+    public void showLogs() {
+        System.out.println("---All Log Entries---");
         for (String log : logs) {
             System.out.println(log);
         }
